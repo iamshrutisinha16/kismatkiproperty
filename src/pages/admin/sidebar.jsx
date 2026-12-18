@@ -1,13 +1,31 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import adminApi from "../../adminApi";
 
 const Sidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isActive = (path) => {
+    if (path === "/admin") {
+      return location.pathname === path
+        ? "nav-link active bg-white text-dark fw-bold"
+        : "nav-link text-white";
+    }
     return location.pathname.startsWith(path)
       ? "nav-link active bg-white text-dark fw-bold"
       : "nav-link text-white";
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await adminApi.post("/admin/logout");
+    } catch (error) {
+      console.error("Admin sign-out failed:", error);
+    } finally {
+      sessionStorage.removeItem("adminToken");
+      navigate("/admin/login", { replace: true });
+    }
   };
 
   return (
@@ -74,6 +92,14 @@ const Sidebar = () => {
         </li>
 
       </ul>
+
+      <button
+        type="button"
+        className="btn btn-outline-light mt-3"
+        onClick={handleSignOut}
+      >
+        Sign out
+      </button>
     </div>
   );
 };

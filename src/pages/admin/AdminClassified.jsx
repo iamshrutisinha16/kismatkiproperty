@@ -9,7 +9,7 @@ import {
   Modal,
   Table,
 } from "react-bootstrap";
-import axios from "axios";
+import adminApi from "../../adminApi";
 
 const AdminClassified = () => {
   const [formData, setFormData] = useState({
@@ -37,7 +37,7 @@ const AdminClassified = () => {
   }, []);
 
   const fetchAds = async () => {
-    const res = await axios.get("https://kismatkiproperty-backend.onrender.com/api/classified");
+    const res = await adminApi.get("/classified");
     setAds(res.data);
   };
 
@@ -62,7 +62,7 @@ const AdminClassified = () => {
     );
     data.append("image", image);
 
-    await axios.post("https://kismatkiproperty-backend.onrender.com/api/classified", data);
+    await adminApi.post("/classified", data);
 
     setShowSuccess(true);
     fetchAds();
@@ -80,17 +80,15 @@ const AdminClassified = () => {
 
   // DELETE
   const handleDelete = async () => {
-    await axios.delete(
-      `https://kismatkiproperty-backend.onrender.com/api/classified/${selectedAd._id}`
-    );
+    await adminApi.delete(`/classified/${selectedAd._id}`);
     setDeleteModal(false);
     fetchAds();
   };
 
   // EDIT SAVE
   const handleEditSave = async () => {
-    await axios.put(
-      `https://kismatkiproperty-backend.onrender.com/api/classified/${selectedAd._id}`,
+    await adminApi.put(
+      `/classified/${selectedAd._id}`,
       selectedAd
     );
     setEditModal(false);

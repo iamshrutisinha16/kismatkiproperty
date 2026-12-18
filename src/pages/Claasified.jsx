@@ -1,130 +1,214 @@
-import React, { useState, useEffect } from 'react';
-import { Container, Row, Col, Card, Button, Modal, Form } from 'react-bootstrap';
-import axios from 'axios';
-import { MapPin, Search } from 'lucide-react';
+import React, { useCallback, useEffect, useState } from "react";
+import { Button, Container, Modal } from "react-bootstrap";
+import { BedDouble, MapPin, Search, X } from "lucide-react";
+import api from "../api";
 
 const PremiumClassifieds = () => {
   const [ads, setAds] = useState([]);
-  const [selectedImg, setSelectedImg] = useState(null);
   const [search, setSearch] = useState("");
+  const [searchedTerm, setSearchedTerm] = useState("");
+  const [selectedImg, setSelectedImg] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  //API CALL
-  useEffect(() => {
-    fetchAds();
+  const fetchAds = useCallback(async (keyword = "") => {
+    setLoading(true);
+    setError("");
+    setSearchedTerm(keyword);
+
+    try {
+      const response = await api.get("/classified", {
+        params: keyword ? { search: keyword } : {},
+      });
+      setAds(Array.isArray(response.data) ? response.data : []);
+    } catch (fetchError) {
+      console.error("Classified listings error:", fetchError);
+      setError("Classified listings load nahi ho payi. Dobara try karein.");
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
-  const fetchAds = async () => {
-    try {
-      const res = await axios.get("https://kismatkiproperty-backend.onrender.com/api/classified");
-      setAds(res.data);
-    } catch (err) {
-      console.log(err);
-    }
+  useEffect(() => {
+    fetchAds();
+  }, [fetchAds]);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    fetchAds(search.trim());
   };
 
-  // FILTER (search)
-  const filteredAds = ads.filter((ad) =>
-    ad.title?.toLowerCase().includes(search.toLowerCase()) ||
-    ad.location?.toLowerCase().includes(search.toLowerCase())
-  );
+  const clearSearch = () => {
+    setSearch("");
+    fetchAds();
+  };
 
   return (
-    <div style={{ background: "#f8fafc", minHeight: "100vh" }}>
+    <main className="classified-page">
+      <section className="classified-hero">
+        <Container className="classified-hero-inner">
+          <span className="classified-eyebrow">PROPERTY COMMUNITY</span>
+          <h1>Classified Properties</h1>
+          <p>Find property deals and requirements shared by our community.</p>
 
-      {/*HERO / BANNER */}
-      <div style={{
-        background: 'linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url("https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=2000")',
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        padding: '80px 0',
-        color: 'white'
-      }}>
-        <Container>
-          <div className="text-center mb-4">
-            <h1 className="fw-bold">Classified Properties</h1>
-            <p>Find exclusive deals & urgent requirements</p>
-          </div>
-
-          {/*SEARCH BAR */}
-          <div className="mx-auto bg-white p-2 rounded shadow d-flex" style={{ maxWidth: "600px" }}>
-            <Search className="mt-2 ms-2 text-muted" />
-            <Form.Control
-              type="text"
-              placeholder="Search by location or title..."
-              className="border-0 shadow-none"
+          <form
+            className="classified-search"
+            role="search"
+            onSubmit={handleSearch}
+          >
+            <label className="classified-visually-hidden" htmlFor="classified-search-input">
+              Search classified listings
+            </label>
+            <Search aria-hidden="true" size={21} />
+            <input
+              id="classified-search-input"
+              type="search"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search title, location, price, agent or bedrooms"
+              maxLength={100}
             />
-          </div>
+            {search && (
+              <button
+                type="button"
+                className="classified-clear-button"
+                onClick={clearSearch}
+                aria-label="Clear search"
+              >
+                <X size={19} />
+              </button>
+            )}
+            <Button type="submit" className="classified-search-button" disabled={loading}>
+              {loading ? "Searching..." : "Search"}
+            </Button>
+          </form>
+          <p className="classified-search-help">
+            Search by listing title, location, price, agent, contact number or bedroom count.
+          </p>
         </Container>
-      </div>
+      </section>
 
-      {/* LISTING */}
-      <Container className="py-5">
-        <Row>
-          {filteredAds.map((ad) => (
-            <Col key={ad._id} lg={4} md={6} className="mb-4">
+      <section className="classified-results-section">
+        <Container>
+          {!loading && !error && (
+            <div className="classified-results-heading">
+              <h2>{searchedTerm ? "Search results" : "Latest listings"}</h2>
+              <span>
+                {ads.length} {ads.length === 1 ? "listing" : "listings"}
+                {searchedTerm ? ` for “${searchedTerm}”` : ""}
+              </span>
+            </div>
+          )}
 
-              <Card className="shadow border-0 rounded-4 overflow-hidden h-100">
-              {/* IMAGE */}
-<div onClick={() => setSelectedImg(ad.image)} style={{ cursor: "pointer" }}>
-  <Card.Img src={ad.image} style={{ height: "300px", objectFit: "cover" }} />
-</div>
+          {loading && (
+            <div className="classified-state" role="status">
+              <span className="classified-spinner" />
+              <p>Loading classified listings...</p>
+            </div>
+          )}
 
-                {/* DETAILS */}
-                <Card.Body>
-                  <h5 className="fw-bold">{ad.title}</h5>
+          {!loading && error && (
+            <div className="classified-state" role="alert">
+              <p>{error}</p>
+              <Button variant="primary" onClick={() => fetchAds(searchedTerm)}>
+                Try again
+              </Button>
+            </div>
+          )}
 
-                  <p className="text-muted mb-1">
-                    <MapPin size={14} /> {ad.location}
-                  </p>
+          {!loading && !error && ads.length === 0 && (
+            <div className="classified-state classified-empty-state">
+              <Search size={30} aria-hidden="true" />
+              <h3>No matching listings</h3>
+              <p>
+                {searchedTerm
+                  ? "Try another keyword or clear your search."
+                  : "There are no classified listings available right now."}
+              </p>
+              {searchedTerm && (
+                <Button variant="outline-primary" onClick={clearSearch}>
+                  Show all listings
+                </Button>
+              )}
+            </div>
+          )}
 
-                  <p>🛏 {ad.bedrooms} Bedrooms</p>
+          {!loading && !error && ads.length > 0 && (
+            <div className="classified-grid">
+              {ads.map((ad) => {
+                const contact = Array.isArray(ad.contact) ? ad.contact[0] : ad.contact;
+                const phone = contact ? String(contact).replace(/\D/g, "") : "";
 
-                  <h5 className="text-success fw-bold">₹ {ad.price}</h5>
-
-                  <small className="text-muted">
-                    Agent: {ad.agent}
-                  </small>
-
-                  {/* BUTTONS */}
-                  <div className="d-flex gap-2 mt-3">
-                    <Button
-                      variant="success"
-                      className="w-100"
-                      onClick={() => window.open(`https://wa.me/${ad.contact?.[0]}`)}
+                return (
+                  <article className="classified-card" key={ad._id}>
+                    <button
+                      type="button"
+                      className="classified-image-button"
+                      onClick={() => setSelectedImg(ad.image)}
+                      aria-label={`View image of ${ad.title || "classified property"}`}
                     >
-                      WhatsApp
-                    </Button>
+                      <img
+                        src={ad.image || "/assets/propertyimage.jpeg"}
+                        alt={ad.title || "Classified property"}
+                        loading="lazy"
+                      />
+                      <span className="classified-image-label">Community listing</span>
+                    </button>
 
-                    <Button
-                      variant="primary"
-                      className="w-100"
-                      onClick={() => window.open(`tel:${ad.contact?.[0]}`)}
-                    >
-                      Call
-                    </Button>
-                  </div>
+                    <div className="classified-card-body">
+                      <h3>{ad.title || "Property listing"}</h3>
+                      <p className="classified-location">
+                        <MapPin size={16} aria-hidden="true" />
+                        <span>{ad.location || "Location on request"}</span>
+                      </p>
 
-                </Card.Body>
+                      <div className="classified-card-meta">
+                        <span><BedDouble size={16} aria-hidden="true" /> {ad.bedrooms || "N/A"} bedrooms</span>
+                        <strong>{ad.price ? `₹ ${ad.price}` : "Price on request"}</strong>
+                      </div>
 
-              </Card>
+                      <p className="classified-agent">
+                        Contact: {ad.agent || "Kismat Ki Property"}
+                      </p>
 
-            </Col>
-          ))}
-        </Row>
-      </Container>
+                      <div className="classified-card-actions">
+                        {phone ? (
+                          <>
+                            <a
+                              className="classified-action classified-whatsapp"
+                              href={`https://wa.me/${phone}`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              WhatsApp
+                            </a>
+                            <a className="classified-action classified-call" href={`tel:${contact}`}>
+                              Call
+                            </a>
+                          </>
+                        ) : (
+                          <span className="classified-no-contact">
+                            Contact details available on request
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </Container>
+      </section>
 
-      {/* IMAGE MODAL */}
-<Modal show={!!selectedImg} onHide={() => setSelectedImg(null)} centered>
-  <Modal.Body className="p-0">
-    {selectedImg && (
-      <img src={selectedImg} alt="preview" className="w-100" />
-    )}
-  </Modal.Body>
-</Modal>
-
-    </div>
+      <Modal show={!!selectedImg} onHide={() => setSelectedImg(null)} centered>
+        <Modal.Body className="p-0">
+          {selectedImg && (
+            <img src={selectedImg} alt="Classified property preview" className="w-100" />
+          )}
+        </Modal.Body>
+      </Modal>
+    </main>
   );
 };
 

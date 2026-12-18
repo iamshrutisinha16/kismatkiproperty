@@ -1,9 +1,41 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, Clock, Send, ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import userApi from '../userApi';
 
 const ContactPage = () => {
   const [activeFaq, setActiveFaq] = useState(null);
+  const [contactForm, setContactForm] = useState({ name: '', phone: '', message: '' });
+  const [contactStatus, setContactStatus] = useState(null);
+  const [sending, setSending] = useState(false);
+  const isLoggedIn = Boolean(sessionStorage.getItem('userToken'));
+
+  const handleContactSubmit = async (event) => {
+    event.preventDefault();
+    setContactStatus(null);
+    setSending(true);
+
+    try {
+      const response = await userApi.post('/inquiry', {
+        ...contactForm,
+        email: sessionStorage.getItem('userEmail') || '',
+      });
+      setContactStatus({
+        variant: 'success',
+        message: response.data.message || 'Message sent successfully.',
+      });
+      setContactForm({ name: '', phone: '', message: '' });
+    } catch (error) {
+      console.error('Contact inquiry error:', error);
+      setContactStatus({
+        variant: 'danger',
+        message: error.response?.data?.error || error.response?.data?.message || 'Message could not be sent. Please try again.',
+      });
+    } finally {
+      setSending(false);
+    }
+  };
 
   const faqs = [
     { q: "How can I schedule a property visit?", a: "Fill out the contact form and we’ll get back to you shortly to fix a time." },
@@ -128,26 +160,87 @@ const ContactPage = () => {
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
+              id="contact-message"
               className="p-4 bg-white rounded shadow-sm border"
             >
               <h2 className="mb-4 fw-bold">Leave a Message</h2>
-              <form>
-                <div className="mb-3">
-                  <label className="form-label">Your Name</label>
-                  <input type="text" className="form-control p-3 border-0 bg-light" placeholder="John Doe" required />
+              {isLoggedIn ? (
+                <form onSubmit={handleContactSubmit}>
+                  <div className="mb-3">
+                    <label className="form-label" htmlFor="contact-name">Your Name</label>
+                    <input
+                      id="contact-name"
+                      type="text"
+                      className="form-control p-3 border-0 bg-light"
+                      placeholder="Enter your name"
+                      value={contactForm.name}
+                      onChange={(event) => setContactForm({ ...contactForm, name: event.target.value })}
+                      minLength={2}
+                      maxLength={60}
+                      required
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label" htmlFor="contact-phone">Your Phone</label>
+                    <input
+                      id="contact-phone"
+                      type="tel"
+                      className="form-control p-3 border-0 bg-light"
+                      placeholder="Enter your phone number"
+                      value={contactForm.phone}
+                      onChange={(event) => setContactForm({ ...contactForm, phone: event.target.value })}
+                      maxLength={30}
+                      required
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label" htmlFor="contact-email">Your Account Email</label>
+                    <input
+                      id="contact-email"
+                      type="email"
+                      className="form-control p-3 border-0 bg-light"
+                      value={sessionStorage.getItem('userEmail') || ''}
+                      readOnly
+                      required
+                    />
+                  </div>
+                  <div className="mb-3">
+                    <label className="form-label" htmlFor="contact-message-text">Your Message</label>
+                    <textarea
+                      id="contact-message-text"
+                      className="form-control p-3 border-0 bg-light"
+                      rows="5"
+                      placeholder="Write your requirements here..."
+                      value={contactForm.message}
+                      onChange={(event) => setContactForm({ ...contactForm, message: event.target.value })}
+                      maxLength={2000}
+                      required
+                    />
+                  </div>
+                  {contactStatus && (
+                    <div className={`alert alert-${contactStatus.variant}`} role="status">
+                      {contactStatus.message}
+                    </div>
+                  )}
+                  <button type="submit" className="btn btn-dark w-100 p-3 fw-bold d-flex align-items-center justify-content-center gap-2" disabled={sending}>
+                    <Send size={18} /> {sending ? 'Sending...' : 'Submit Message'}
+                  </button>
+                </form>
+              ) : (
+                <div className="property-inquiry-restricted">
+                  <span className="property-inquiry-restricted-badge">MEMBER ACCESS</span>
+                  <h3>Sign in to contact our team</h3>
+                  <p>You can browse the website freely. Sign in or create an account to send your message.</p>
+                  <div className="property-inquiry-auth-actions">
+                    <Link to="/login" state={{ from: { pathname: "/contact", hash: "#contact-message" } }} className="property-inquiry-auth-primary">
+                      Sign in
+                    </Link>
+                    <Link to="/signup" state={{ from: { pathname: "/contact", hash: "#contact-message" } }} className="property-inquiry-auth-secondary">
+                      Create account
+                    </Link>
+                  </div>
                 </div>
-                <div className="mb-3">
-                  <label className="form-label">Your Email</label>
-                  <input type="email" className="form-control p-3 border-0 bg-light" placeholder="name@example.com" required />
-                </div>
-                <div className="mb-3">
-                  <label className="form-label">Your Message</label>
-                  <textarea className="form-control p-3 border-0 bg-light" rows="5" placeholder="Write your requirements here..."></textarea>
-                </div>
-                <button type="submit" className="btn btn-dark w-100 p-3 fw-bold d-flex align-items-center justify-content-center gap-2">
-                  <Send size={18} /> Submit Message
-                </button>
-              </form>
+              )}
             </motion.div>
           </div>
 

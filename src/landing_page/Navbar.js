@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
+import userApi from "../userApi";
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isLargeScreen, setIsLargeScreen] = useState(false);
+  const [isUserLoggedIn, setIsUserLoggedIn] = useState(false);
 
   const menuItems = [
     "Home",
@@ -16,16 +18,40 @@ function Navbar() {
   ];
 
   useEffect(() => {
+    const syncUserState = () => {
+      setIsUserLoggedIn(Boolean(sessionStorage.getItem("userToken")));
+    };
+
     const handleResize = () => {
       const isLarge = window.innerWidth >= 992;
       setIsLargeScreen(isLarge);
       if (isLarge) setMenuOpen(false);
     };
 
+    syncUserState();
     handleResize();
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.addEventListener("user-auth-change", syncUserState);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.removeEventListener("user-auth-change", syncUserState);
+    };
   }, []);
+
+  const handleSignOut = async () => {
+    try {
+      await userApi.post("/users/logout");
+    } catch (error) {
+      console.error("User sign-out failed:", error);
+    } finally {
+      sessionStorage.removeItem("userToken");
+      sessionStorage.removeItem("userEmail");
+      sessionStorage.removeItem("userName");
+      setIsUserLoggedIn(false);
+      setMenuOpen(false);
+      window.dispatchEvent(new Event("user-auth-change"));
+    }
+  };
 
   return (
     <nav
@@ -89,13 +115,35 @@ function Navbar() {
           {/* RIGHT BUTTONS */}
           <div className="d-flex flex-column flex-lg-row align-items-center gap-2 mt-3 mt-lg-0">
 
-            <NavLink
-              to="/signup"
-              className="btn btn-outline-success rounded-pill px-3"
-              style={{ fontSize: "14px" }}
-            >
-              Sign Up
-            </NavLink>
+            {isUserLoggedIn ? (
+              <button
+                type="button"
+                className="btn btn-outline-primary rounded-pill px-3"
+                style={{ fontSize: "14px" }}
+                onClick={handleSignOut}
+              >
+                Sign Out
+              </button>
+            ) : (
+              <>
+                <NavLink
+                  to="/login"
+                  className="btn btn-outline-primary rounded-pill px-3"
+                  style={{ fontSize: "14px" }}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Sign In
+                </NavLink>
+                <NavLink
+                  to="/signup"
+                  className="btn btn-outline-success rounded-pill px-3"
+                  style={{ fontSize: "14px" }}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Sign Up
+                </NavLink>
+              </>
+            )}
 
             <NavLink
               to="/contact"

@@ -8,10 +8,13 @@ import {
   FaCheckCircle,
   FaChevronDown,
 } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import userApi from "../userApi";
 
 const FaqAndInquiryForm = () => {
-  const API_BASE = process.env.REACT_APP_API_BASE_URL;
   const [activeFaq, setActiveFaq] = useState(0);
+  const [inquirySubmitting, setInquirySubmitting] = useState(false);
+  const [authRequested, setAuthRequested] = useState(false);
   const legalFaqs = [
     {
       q: "How is a property exchange legally completed?",
@@ -204,6 +207,31 @@ const FaqAndInquiryForm = () => {
             {/* RIGHT FORM */}
             <div className="property-inquiry-form-column">
 
+              {!sessionStorage.getItem("userToken") && authRequested ? (
+                <div className="property-inquiry-restricted">
+                  <span className="property-inquiry-restricted-badge">PROPERTY INQUIRY</span>
+                  <h3>Sign in to send an inquiry</h3>
+                  <p>
+                    Sign in or create an account to send your inquiry to our property team.
+                  </p>
+                  <div className="property-inquiry-auth-actions">
+                    <Link
+                      to="/login"
+                      state={{ from: { pathname: "/", hash: "#property-inquiry" } }}
+                      className="property-inquiry-auth-primary"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      to="/signup"
+                      state={{ from: { pathname: "/", hash: "#property-inquiry" } }}
+                      className="property-inquiry-auth-secondary"
+                    >
+                      Create account
+                    </Link>
+                  </div>
+                </div>
+              ) : (
               <motion.div
                 initial={{
                   opacity: 0,
@@ -248,35 +276,28 @@ const FaqAndInquiryForm = () => {
                         message: e.target.message.value,
                       };
 
+                      if (!sessionStorage.getItem("userToken")) {
+                        setAuthRequested(true);
+                        return;
+                      }
+
+                      setInquirySubmitting(true);
+
                       try {
 
-                        const res = await fetch(
-                          `${API_BASE}/api/inquiry`,
-                          {
-                            method: "POST",
-                            headers: {
-                              "Content-Type": "application/json",
-                            },
-                            body: JSON.stringify(formData),
-                          }
-                        );
-
-                        if (res.ok) {
-
-                          alert("✅ Inquiry Submitted Successfully!");
-                          e.target.reset();
-
-                        } else {
-
-                          alert("❌ Something went wrong!");
-
-                        }
+                        const response = await userApi.post("/inquiry", formData);
+                        alert(response.data.message || "Inquiry submitted successfully.");
+                        e.target.reset();
 
                       } catch (error) {
 
                         console.error(error);
-
-                        alert("⚠️ Server Error!");
+                        alert(
+                          error.response?.data?.message ||
+                          "Inquiry submit nahi ho payi. Dobara try karein."
+                        );
+                      } finally {
+                        setInquirySubmitting(false);
 
                       }
                     }}
@@ -354,7 +375,8 @@ const FaqAndInquiryForm = () => {
                             type="email"
                             name="email"
                             className="form-control property-inquiry-input"
-                            placeholder="Enter email address"
+                            defaultValue={sessionStorage.getItem("userEmail") || ""}
+                            readOnly={Boolean(sessionStorage.getItem("userToken"))}
                             required
                           />
 
@@ -392,11 +414,12 @@ const FaqAndInquiryForm = () => {
                           }}
                           type="submit"
                           className="property-inquiry-submit"
+                          disabled={inquirySubmitting}
                         >
 
                           <FaPaperPlane className="me-2" />
 
-                          Submit Inquiry
+                          {inquirySubmitting ? "Submitting..." : "Submit Inquiry"}
 
                         </motion.button>
 
@@ -409,6 +432,7 @@ const FaqAndInquiryForm = () => {
                 </div>
 
               </motion.div>
+              )}
 
             </div>
 

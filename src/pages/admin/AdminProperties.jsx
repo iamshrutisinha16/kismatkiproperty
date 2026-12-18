@@ -10,7 +10,7 @@ import {
   Table,
 } from "react-bootstrap";
 
-import axios from "axios";
+import adminApi from "../../adminApi";
 
 const AdminProperties = () => {
 
@@ -54,9 +54,7 @@ const AdminProperties = () => {
   const fetchAds = async () => {
     try {
 
-      const res = await axios.get(
-        "https://kismatkiproperty-backend.onrender.com/api/properties"
-      );
+      const res = await adminApi.get("/properties");
 
       setAds(res.data);
 
@@ -117,10 +115,7 @@ const AdminProperties = () => {
         data.append("image", image);
       }
 
-      await axios.post(
-        "https://kismatkiproperty-backend.onrender.com/api/properties",
-        data
-      );
+      await adminApi.post("/properties", data);
 
       setShowSuccess(true);
 
@@ -159,9 +154,7 @@ const AdminProperties = () => {
 
     try {
 
-      await axios.delete(
-        `https://kismatkiproperty-backend.onrender.com/api/properties/${selectedAd._id}`
-      );
+      await adminApi.delete(`/properties/${selectedAd._id}`);
 
       setDeleteModal(false);
 
@@ -182,8 +175,8 @@ const AdminProperties = () => {
 
     try {
 
-      await axios.put(
-        `https://kismatkiproperty-backend.onrender.com/api/properties/${selectedAd._id}`,
+      await adminApi.put(
+        `/properties/${selectedAd._id}`,
         {
           title: selectedAd.title,
           location: selectedAd.location,
