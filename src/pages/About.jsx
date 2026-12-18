@@ -69,11 +69,80 @@ const About = () => {
           className="about-image"
         >
           <img
-            src="https://img.staticmb.com/mbcontent/images/crop/uploads/2024/11/mortgaged-and-unregistered-property-ownership-transfer_0_1200.jpg.webp"
-            alt="Kismat Ki Property"
+            src="/assets/propertyimage.jpeg"
+            alt="Modern residential property promoted by Kismat Ki Property"
+            loading="lazy"
+            onError={(event) => {
+              event.currentTarget.onerror = null;
+              event.currentTarget.src = "/assets/hero-property-background.jpg";
+            }}
           />
         </motion.div>
       </div>
+
+      {/* Our Services Section */}
+      <section className="about-services-section">
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          viewport={{ once: true }}
+          className="about-services-heading"
+        >
+          <span>WHAT WE OFFER</span>
+          <h3>Our Services</h3>
+          <p>Complete property solutions for buyers, owners, builders and investors across India.</p>
+        </motion.div>
+
+        <div className="about-services-grid">
+          {[
+            {
+              title: "Property Buying",
+              desc: "Verified residential and commercial options matched with your budget, location and requirements.",
+              image: "/assets/featureproperty.jpeg",
+              alt: "Premium residential property for buyers",
+            },
+            {
+              title: "Property Promotion",
+              desc: "Professional listing, branding and digital promotion to help builders and owners reach genuine buyers.",
+              image: "/assets/hero-property-background.jpg",
+              alt: "Modern property promotion showcase",
+            },
+            {
+              title: "Property Exchange",
+              desc: "Explore property exchange possibilities across cities with complete guidance from our experienced team.",
+              image: "/assets/hero-goa-coast.jpg",
+              alt: "Property exchange and new city possibilities",
+            },
+          ].map((service, index) => (
+            <motion.article
+              key={service.title}
+              initial={{ opacity: 0, y: 35 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: index * 0.12 }}
+              viewport={{ once: true, amount: 0.25 }}
+              className="about-service-card"
+            >
+              <div className="about-service-image">
+                <img
+                  src={service.image}
+                  alt={service.alt}
+                  loading="lazy"
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = "/assets/propertyimage.jpeg";
+                  }}
+                />
+              </div>
+              <div className="about-service-content">
+                <span>0{index + 1}</span>
+                <h4>{service.title}</h4>
+                <p>{service.desc}</p>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </section>
 
       {/* Core Values Section */}
       <div className="values-section">
@@ -113,7 +182,20 @@ const About = () => {
       <div className="gallery-wrapper">
         <h3 className="gallery-heading">Our People & Projects 📸</h3>
         <div className="gallery-grid">
-          {["team1.jpg", "team2.jpg", "property1.jpg"].map((img, idx) => (
+          {[
+            {
+              src: "/assets/featureproperty.jpeg",
+              alt: "Premium residential property",
+            },
+            {
+              src: "/assets/hero-property-background.jpg",
+              alt: "Luxury property exterior",
+            },
+            {
+              src: "/assets/blueprint.jpg",
+              alt: "Property planning and project blueprint",
+            },
+          ].map((item, idx) => (
             <motion.div
               key={idx}
               initial={{ opacity: 0, scale: 0.9 }}
@@ -122,7 +204,18 @@ const About = () => {
               viewport={{ once: true }}
               className="gallery-card"
             >
-              <img src={`/assets/${img}`} alt={`Gallery ${idx + 1}`} />
+              <img
+                src={item.src}
+                alt={item.alt}
+                loading="lazy"
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = "/assets/propertyimage.jpeg";
+                }}
+              />
+              <div className="gallery-card-overlay">
+                <span>{idx === 0 ? "Premium Homes" : idx === 1 ? "Property Promotion" : "Project Planning"}</span>
+              </div>
             </motion.div>
           ))}
         </div>
