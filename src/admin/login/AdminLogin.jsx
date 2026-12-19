@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { FaBuilding, FaLock, FaUserShield } from "react-icons/fa";
 import adminApi from "../../adminApi";
+import "./AdminLogin.css";
 
 const AdminLogin = () => {
   const [adminId, setAdminId] = useState("");

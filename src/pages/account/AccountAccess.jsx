@@ -1,7 +1,8 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Home, LockKeyhole, Mail, UserRound } from "lucide-react";
-import userApi from "../userApi";
+import userApi from "../../userApi";
+import "./AccountAccess.css";
 
 const AccountAccess = () => {
   const location = useLocation();

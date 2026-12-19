@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Button, Container, Modal } from "react-bootstrap";
 import { BedDouble, MapPin, Search, X } from "lucide-react";
-import api from "../api";
+import api from "../../api";
+import "./Claasified.css";
 
 const PremiumClassifieds = () => {
   const [ads, setAds] = useState([]);

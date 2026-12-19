@@ -10,6 +10,7 @@ import {
   MessageCircle,
   Play
 } from 'lucide-react';
+import "./Blog.css";
 
 const featuredVideos = [
   { 

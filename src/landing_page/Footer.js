@@ -13,6 +13,7 @@ import {
   FaWhatsapp,
   FaYoutube,
 } from "react-icons/fa";
+import "./Footer.css";
 
 function Footer() {
   const currentYear = new Date().getFullYear();

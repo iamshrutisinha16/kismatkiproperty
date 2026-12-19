@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Mail, Clock, Send, ChevronDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import userApi from '../userApi';
+import userApi from '../../userApi';
 
 const ContactPage = () => {
   const [activeFaq, setActiveFaq] = useState(null);

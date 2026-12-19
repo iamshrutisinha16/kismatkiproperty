@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { FaArrowRight, FaClipboardList, FaHandshake, FaMapMarkerAlt } from "react-icons/fa";
+import "./SellProperty.css";
 
 const steps = [
   {

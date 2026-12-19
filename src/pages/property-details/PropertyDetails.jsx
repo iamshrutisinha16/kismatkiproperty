@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import "./PropertyDetails.css";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { motion } from "framer-motion";

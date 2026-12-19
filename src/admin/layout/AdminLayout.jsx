@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import Sidebar from "./sidebar";
+import Sidebar from "../sidebar/sidebar";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import adminApi from "../../adminApi";
 

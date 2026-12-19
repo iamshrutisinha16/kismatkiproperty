@@ -6,25 +6,25 @@ import ReactGA from "react-ga4";
 import Navbar from "./landing_page/Navbar";
 import Footer from "./landing_page/Footer";
 import WhatsappWidget from "./Components/WhatsappWidget";
-import HomePage from "./HomePage";
-import About from "./pages/About";
-import Contact from "./pages/Contact";
-import Blueprint from "./pages/Blueprint";
-import Package from "./pages/Package";
-import Blog from "./pages/Blog";
-import AccountAccess from "./pages/AccountAccess";
-import Classified from "./pages/Claasified";
-import usePageTracking from "./pages/usePageTracking";
-import PropertyDetails from "./pages/PropertyDetails";
-import Listings from "./pages/Listings";
-import SellProperty from "./pages/sellpropertyform";
+import HomePage from "./pages/home/HomePage";
+import About from "./pages/about/About";
+import Contact from "./pages/contact/Contact";
+import Blueprint from "./pages/blueprint/Blueprint";
+import Package from "./pages/package/Package";
+import Blog from "./pages/blog/Blog";
+import AccountAccess from "./pages/account/AccountAccess";
+import Classified from "./pages/classified/Claasified";
+import usePageTracking from "./pages/tracking/usePageTracking";
+import PropertyDetails from "./pages/property-details/PropertyDetails";
+import Listings from "./pages/listings/Listings";
+import SellProperty from "./pages/sell-property/sellpropertyform";
 
 // ADMIN
-import Dashboard from "./pages/admin/dashboard";
-import AdminClassified from "./pages/admin/AdminClassified";
-import AdminProperties from "./pages/admin/AdminProperties";
-import AdminLayout from "./pages/admin/AdminLayout";
-import AdminLogin from "./pages/admin/AdminLogin";
+import Dashboard from "./admin/dashboard/dashboard";
+import AdminClassified from "./admin/classified/AdminClassified";
+import AdminProperties from "./admin/properties/AdminProperties";
+import AdminLayout from "./admin/layout/AdminLayout";
+import AdminLogin from "./admin/login/AdminLogin";
 
 // Initialize Google Analytics
 ReactGA.initialize("G-6YQ41WYR5E");

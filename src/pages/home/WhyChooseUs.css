@@ -1,0 +1,153 @@
+
+.exchange-animation-panel {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px;
+  border: 1px solid #e6edf5;
+  border-radius: 24px;
+  background: linear-gradient(145deg, #fff 0%, #f2f7ff 100%);
+  box-shadow: 0 22px 55px rgba(18, 39, 67, 0.14);
+  text-align: left;
+}
+
+.exchange-animation-heading {
+  margin-bottom: 16px;
+}
+
+.exchange-animation-heading > span {
+  color: #55718f;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.exchange-animation-heading h3 {
+  margin: 4px 0 0;
+  color: #173c65;
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.exchange-animation-route {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.exchange-route-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e6edf5;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(18, 39, 67, 0.08);
+}
+
+.exchange-route-card > img {
+  display: block;
+  width: 100%;
+  height: clamp(108px, 18vw, 150px);
+  object-fit: cover;
+}
+
+.exchange-route-label {
+  padding: 10px 12px 12px;
+}
+
+.exchange-route-label > span {
+  display: block;
+  margin-bottom: 4px;
+  color: #74869a;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+
+.exchange-route-label > strong {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #173c65;
+  font-size: 13px;
+}
+
+.exchange-route-label svg {
+  color: #2874c6;
+  font-size: 11px;
+}
+
+.exchange-route-arrow {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #1769c2;
+  color: #fff;
+  box-shadow: 0 5px 16px rgba(23, 105, 194, 0.3);
+}
+
+.exchange-agreement-step {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 15px;
+  padding: 12px 14px;
+  border: 1px solid #dcebe3;
+  border-radius: 14px;
+  background: #f2faf5;
+}
+
+.exchange-agreement-icon {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e0f3e7;
+  color: #21814c;
+}
+
+.exchange-agreement-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.exchange-agreement-copy strong {
+  color: #244b36;
+  font-size: 12px;
+}
+
+.exchange-agreement-copy small {
+  color: #668170;
+  font-size: 10px;
+}
+
+.exchange-agreement-check {
+  color: #21814c;
+  font-size: 15px;
+}
+
+@media (max-width: 768px) {
+  .exchange-animation-panel {
+    padding: 17px;
+    border-radius: 19px;
+  }
+
+  .exchange-animation-heading h3 {
+    font-size: 18px;
+  }
+
+  .exchange-route-card > img {
+    height: clamp(108px, 30vw, 140px);
+  }
+}

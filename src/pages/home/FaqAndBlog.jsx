@@ -9,7 +9,8 @@ import {
   FaChevronDown,
 } from "react-icons/fa";
 import { Link } from "react-router-dom";
-import userApi from "../userApi";
+import userApi from "../../userApi";
+import "./FaqAndBlog.css";
 
 const FaqAndInquiryForm = () => {
   const [activeFaq, setActiveFaq] = useState(0);

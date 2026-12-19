@@ -6,6 +6,7 @@ import {
   FaHandshake,
   FaMapMarkerAlt,
 } from "react-icons/fa";
+import "./WhyChooseUs.css";
 
 const features = [
   {
